@@ -4,13 +4,17 @@ import { Repository } from 'typeorm';
 import { User } from './user.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateUserDto } from './dtos/create-user.dto';
+import { Profile } from 'src/profile/profile.entity';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User)
     private userRepository: Repository<User>,
-  ) {}
+
+    @InjectRepository(Profile)
+    private profileRepository: Repository<Profile>,
+  ) { }
 
   public async createUser(userData: CreateUserDto) {
     // Validate the incoming user data if a user with the same email already exists
@@ -19,15 +23,20 @@ export class UsersService {
         email: userData.email,
       },
     });
-
-    //Handle the case where a user with the same email already exists
     if (user) {
       return { message: 'User with this email already exists' };
     }
+    try {
+      // create a profile for the user if profile data is provided
+      userData.profile = userData.profile ?? {};
 
-    // Create a new user entity and save it to the database
-    const newUser = this.userRepository.create(userData);
-    return await this.userRepository.save(newUser);
+      // crate User Object and save it to the database
+      const newUser = this.userRepository.create({...userData});
+      return await this.userRepository.save(newUser);
+    } catch (error) {
+      console.error('Error creating user:', error);
+      throw new Error('Failed to create user');
+    };
   }
 
   getAllUsers() {

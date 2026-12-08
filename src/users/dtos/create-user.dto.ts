@@ -1,4 +1,5 @@
-import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { CreateProfileDto } from 'src/profile/dtos/create-profile.dto';
 
 export class CreateUserDto {
   @IsString()
@@ -15,4 +16,7 @@ export class CreateUserDto {
   @IsNotEmpty({ message: 'Password is required' })
   @MaxLength(100, { message: 'Password must be at most 100 characters long' })
   password: string | undefined;
+
+  @IsOptional()
+  profile?: CreateProfileDto | undefined;
 }

@@ -1,8 +1,11 @@
+import { Profile } from 'src/profile/profile.entity';
 import {
   Column,
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
+  JoinColumn,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
@@ -20,6 +23,13 @@ export class User {
 
   @Column({ type: 'varchar', length: 100, nullable: false })
   password: string;
+
+  @OneToOne(() => Profile, {
+    cascade: true,
+    eager: true,
+  })
+  @JoinColumn()
+  profile?: Profile;
 
   @CreateDateColumn()
   createdAt: Date;
